@@ -1,3 +1,4 @@
+import os
 import tensorflow as tf
 from pathlib import Path
 from tensorflow.keras.applications import MobileNetV3Small
@@ -8,16 +9,20 @@ from tensorflow.keras.optimizers import Adam
 from tensorflow.keras.models import load_model
 from tensorflow.keras.applications.mobilenet_v3 import preprocess_input
 
-# === Configuration ===
-REPO_ROOT = Path(__file__).resolve().parents[3]
+from helpers.project_constants import BINARY_TRAIN_DIR, BINARY_VAL_DIR, BINARY_TEST_DIR
 
-TRAIN_DIR = REPO_ROOT / "data" / "train_data"
-VAL_DIR = REPO_ROOT / "data" / "val_data"
-TEST_DIR = REPO_ROOT / "data" / "test_data"
-SAVE_MODEL_PATH = REPO_ROOT / "models" / "eurosat_multilabel_mobilenetv3_freezed.keras"
+# === Configuration ===
+REPO_ROOT = Path(__file__).resolve().parents[2]
+MODEL_OUTPUT_DIR = Path(os.environ.get("MODEL_OUTPUT_DIR", REPO_ROOT / "models"))
+MODEL_OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+
+TRAIN_DIR = BINARY_TRAIN_DIR
+VAL_DIR = BINARY_VAL_DIR
+TEST_DIR = BINARY_TEST_DIR
+SAVE_MODEL_PATH = MODEL_OUTPUT_DIR / "transferlearning_eurosat_binary.keras"
 
 IMG_SIZE = (224, 224)
-BATCH_SIZE = 64
+BATCH_SIZE = 32
 
 SEED = 467
 
@@ -31,7 +36,8 @@ def get_dataset(directory):
         image_size=IMG_SIZE,
         batch_size=BATCH_SIZE,
         label_mode='categorical',
-        shuffle=True
+        shuffle=True,
+        seed=SEED
     )
 
 train_ds = get_dataset(TRAIN_DIR)
